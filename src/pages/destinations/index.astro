@@ -1,0 +1,58 @@
+---
+/**
+ * Destinations Listing Page — Tropical Ocean Design
+ * Displays all published destinations with search and category filter.
+ */
+export const prerender = false;
+
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import DestinationGrid from "@/components/directory/DestinationGrid.astro";
+import type { HreflangEntry } from "@/layouts/BaseLayout.astro";
+import type { Destination } from "@/lib/types";
+import { listPublishedDestinations } from "@/lib/db/destinations";
+import { getDB } from "@/lib/db/connection";
+import { mockDestinations } from "@/lib/mock-data";
+
+let destinations: Destination[] = [];
+
+try {
+  const db = getDB();
+  destinations = await listPublishedDestinations(db);
+} catch {
+  // Fallback to mock data
+}
+
+if (destinations.length === 0) {
+  destinations = mockDestinations;
+}
+
+const hreflang: HreflangEntry[] = [
+  { locale: "id", url: "https://infotour.id/destinations" },
+  { locale: "en", url: "https://infotour.id/en/destinations" },
+];
+---
+
+<BaseLayout
+  title="Destinasi Wisata Indonesia — infotour.id"
+  description="Jelajahi semua destinasi wisata terkurasi di Indonesia: pantai, gunung, budaya, dan petualangan."
+  canonicalUrl="https://infotour.id/destinations"
+  hreflang={hreflang}
+>
+  <div class="container-page py-12">
+    <div class="max-w-3xl">
+      <p class="text-sm font-medium text-lagoon mb-2">Direktori</p>
+      <h1 class="font-display font-bold text-5xl md:text-6xl text-ocean-deep">Semua Destinasi</h1>
+      <p class="mt-4 text-muted-foreground text-lg">
+        {destinations.length} destinasi terkurasi siap kamu jelajahi.
+      </p>
+    </div>
+
+    <div class="mt-10">
+      <DestinationGrid destinations={destinations} locale="id" />
+    </div>
+
+    {destinations.length === 0 && (
+      <p class="text-center py-20 text-muted-foreground">Tidak ada destinasi yang tersedia.</p>
+    )}
+  </div>
+</BaseLayout>

@@ -1,0 +1,105 @@
+---
+/**
+ * Header Component — Tropical Ocean Design
+ * Sticky glass-morphism header with navigation.
+ * Validates: Requirements 9.1, 9.2, 11.9
+ */
+import { getLocaleFromUrl, getTranslations } from "@/lib/i18n/utils";
+import { i18nConfig } from "@/lib/i18n/config";
+import type { Locale } from "@/lib/i18n/config";
+import LanguageSwitcher from "./LanguageSwitcher.astro";
+
+const locale: Locale = getLocaleFromUrl(Astro.url);
+const translations = getTranslations(locale);
+const prefix = i18nConfig.urlPrefix[locale];
+
+const navItems = [
+  { label: translations.nav.home, href: `${prefix}/` },
+  { label: translations.nav.destinations, href: `${prefix}/destinations` },
+  { label: translations.nav.blog, href: `${prefix}/blog` },
+];
+---
+
+<header class="sticky top-0 z-40 surface-glass border-b border-border/60">
+  <div class="container-page flex items-center justify-between h-16">
+    <!-- Logo -->
+    <a href={`${prefix}/`} class="flex items-center gap-2 font-display font-bold text-lg">
+      <span class="grid place-items-center w-9 h-9 rounded-xl bg-gradient-to-br from-ocean to-lagoon text-white shadow-soft">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+        </svg>
+      </span>
+      <span>infotour<span class="text-lagoon">.id</span></span>
+    </a>
+
+    <!-- Desktop navigation -->
+    <nav class="hidden md:flex items-center gap-1" aria-label="Main navigation">
+      {navItems.map((item) => (
+        <a
+          href={item.href}
+          class="px-4 py-2 rounded-full text-sm font-medium transition-colors text-muted-foreground hover:text-foreground hover:bg-secondary/60"
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+
+    <!-- Right side -->
+    <div class="flex items-center gap-2">
+      <LanguageSwitcher />
+      <a
+        href={`${prefix}/admin`}
+        class="hidden md:inline-flex text-sm font-medium px-4 py-2 rounded-full bg-foreground text-background hover:opacity-90 transition"
+      >
+        Admin
+      </a>
+      <!-- Mobile menu button -->
+      <button
+        id="mobile-menu-btn"
+        class="md:hidden p-2 rounded-lg hover:bg-secondary min-h-touch min-w-touch flex items-center justify-center"
+        aria-label="Menu"
+        aria-expanded="false"
+      >
+        <svg id="menu-icon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" x2="20" y1="12" y2="12"/>
+          <line x1="4" x2="20" y1="6" y2="6"/>
+          <line x1="4" x2="20" y1="18" y2="18"/>
+        </svg>
+        <svg id="close-icon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6 6 18"/>
+          <path d="m6 6 12 12"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="mobile-menu" class="md:hidden hidden border-t border-border bg-background">
+    <div class="container-page py-3 flex flex-col gap-1">
+      {navItems.map((item) => (
+        <a href={item.href} class="px-3 py-2.5 rounded-lg hover:bg-secondary text-sm font-medium">
+          {item.label}
+        </a>
+      ))}
+      <a href={`${prefix}/admin`} class="px-3 py-2.5 rounded-lg bg-foreground text-background mt-2 text-center text-sm font-medium">
+        Admin
+      </a>
+    </div>
+  </div>
+</header>
+
+<script>
+  const btn = document.getElementById('mobile-menu-btn');
+  const menu = document.getElementById('mobile-menu');
+  const menuIcon = document.getElementById('menu-icon');
+  const closeIcon = document.getElementById('close-icon');
+
+  btn?.addEventListener('click', () => {
+    const isOpen = !menu?.classList.contains('hidden');
+    menu?.classList.toggle('hidden');
+    menuIcon?.classList.toggle('hidden');
+    closeIcon?.classList.toggle('hidden');
+    btn.setAttribute('aria-expanded', String(!isOpen));
+  });
+</script>

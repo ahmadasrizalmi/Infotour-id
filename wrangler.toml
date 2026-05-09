@@ -1,0 +1,31 @@
+name = "infotour-id"
+compatibility_date = "2024-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+# D1 Database binding
+[[d1_databases]]
+binding = "DB"
+database_name = "infotour-db"
+# TODO: Replace with the actual database_id from `wrangler d1 create infotour-db`
+database_id = "00000000-0000-0000-0000-000000000000"
+
+# Environment variables (set via Cloudflare dashboard or wrangler secret)
+[vars]
+SITE_URL = "https://infotour.id"
+DEFAULT_LOCALE = "id"
+
+# Production environment
+[env.production]
+name = "infotour-id"
+
+[env.production.vars]
+SITE_URL = "https://infotour.id"
+DEFAULT_LOCALE = "id"
+
+# Preview/staging environment
+[env.preview]
+name = "infotour-id-preview"
+
+[env.preview.vars]
+SITE_URL = "https://preview.infotour.id"
+DEFAULT_LOCALE = "id"

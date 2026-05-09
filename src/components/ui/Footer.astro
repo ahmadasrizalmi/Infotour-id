@@ -1,0 +1,153 @@
+---
+/**
+ * Footer Component — Tropical Ocean Design
+ * Dark ocean-deep footer with navigation and social links.
+ * Reads all contact/social/branding fields from the `settings` prop.
+ * Validates: Requirements 12.1
+ */
+import { getLocaleFromUrl } from "@/lib/i18n/utils";
+import { i18nConfig } from "@/lib/i18n/config";
+import type { Locale } from "@/lib/i18n/config";
+import type { SiteSettings } from "@/lib/db/site-settings";
+import { SiteSettingsDefaults } from "@/lib/site-settings/defaults";
+
+interface Props {
+  settings?: SiteSettings;
+}
+
+const { settings = SiteSettingsDefaults } = Astro.props;
+
+const locale: Locale = getLocaleFromUrl(Astro.url);
+const prefix = i18nConfig.urlPrefix[locale];
+
+const brandName = locale === "en" ? settings.brandNameEn : settings.brandNameId;
+const footerTagline = locale === "en" ? settings.footerTaglineEn : settings.footerTaglineId;
+
+// Format WhatsApp number for display: 6281200000000 → +62 812-0000-0000
+function formatWhatsApp(num: string): string {
+  // Strip leading + if present
+  const digits = num.replace(/^\+/, "");
+  if (digits.startsWith("62") && digits.length >= 10) {
+    const local = digits.slice(2); // e.g. 81200000000
+    // Format as 0XXX-XXXX-XXXX style but with +62 prefix
+    const part1 = local.slice(0, 3);
+    const part2 = local.slice(3, 7);
+    const part3 = local.slice(7);
+    return `+62 ${part1}-${part2}-${part3}`;
+  }
+  return `+${digits}`;
+}
+
+const whatsappDisplay = formatWhatsApp(settings.primaryWhatsappNumber);
+const whatsappHref = `https://wa.me/${settings.primaryWhatsappNumber}`;
+---
+
+<footer class="bg-ocean-deep text-white mt-24">
+  <div class="container-page py-16 grid gap-10 md:grid-cols-4">
+    <div class="md:col-span-2">
+      <a href={`${prefix}/`} class="flex items-center gap-2 font-display font-bold text-xl">
+        <span class="grid place-items-center w-9 h-9 rounded-xl bg-lagoon">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+          </svg>
+        </span>
+        {brandName.includes(".") ? (
+          <>
+            {brandName.split(".")[0]}<span class="text-lagoon">.{brandName.split(".").slice(1).join(".")}</span>
+          </>
+        ) : (
+          brandName
+        )}
+      </a>
+      {footerTagline && (
+        <p class="mt-4 text-sm text-white/70 max-w-sm">
+          {footerTagline}
+        </p>
+      )}
+      <div class="flex gap-3 mt-6">
+        <!-- Instagram -->
+        {settings.socialInstagramUrl ? (
+          <a href={settings.socialInstagramUrl} target="_blank" rel="noopener noreferrer" class="w-9 h-9 grid place-items-center rounded-full bg-white/10 hover:bg-white/20 transition" aria-label="Instagram">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
+            </svg>
+          </a>
+        ) : (
+          <span class="w-9 h-9 grid place-items-center rounded-full bg-white/10 opacity-40 cursor-default" aria-label="Instagram">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
+            </svg>
+          </span>
+        )}
+        <!-- YouTube -->
+        {settings.socialYoutubeUrl ? (
+          <a href={settings.socialYoutubeUrl} target="_blank" rel="noopener noreferrer" class="w-9 h-9 grid place-items-center rounded-full bg-white/10 hover:bg-white/20 transition" aria-label="YouTube">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/>
+            </svg>
+          </a>
+        ) : (
+          <span class="w-9 h-9 grid place-items-center rounded-full bg-white/10 opacity-40 cursor-default" aria-label="YouTube">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/>
+            </svg>
+          </span>
+        )}
+        <!-- Facebook -->
+        {settings.socialFacebookUrl ? (
+          <a href={settings.socialFacebookUrl} target="_blank" rel="noopener noreferrer" class="w-9 h-9 grid place-items-center rounded-full bg-white/10 hover:bg-white/20 transition" aria-label="Facebook">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
+            </svg>
+          </a>
+        ) : (
+          <span class="w-9 h-9 grid place-items-center rounded-full bg-white/10 opacity-40 cursor-default" aria-label="Facebook">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
+            </svg>
+          </span>
+        )}
+        <!-- TikTok -->
+        {settings.socialTiktokUrl ? (
+          <a href={settings.socialTiktokUrl} target="_blank" rel="noopener noreferrer" class="w-9 h-9 grid place-items-center rounded-full bg-white/10 hover:bg-white/20 transition" aria-label="TikTok">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/>
+            </svg>
+          </a>
+        ) : null}
+      </div>
+    </div>
+    <div>
+      <p class="font-display font-semibold mb-3">Jelajahi</p>
+      <ul class="space-y-2 text-sm text-white/70">
+        <li><a href={`${prefix}/destinations`} class="hover:text-white transition-colors">Semua Destinasi</a></li>
+        <li><a href={`${prefix}/blog`} class="hover:text-white transition-colors">Blog & Tips</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="font-display font-semibold mb-3">Kontak</p>
+      <ul class="space-y-2 text-sm text-white/70">
+        <li>
+          <a href={whatsappHref} target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">
+            WhatsApp: {whatsappDisplay}
+          </a>
+        </li>
+        <li>
+          <a href={`mailto:${settings.supportEmail}`} class="hover:text-white transition-colors">
+            {settings.supportEmail}
+          </a>
+        </li>
+        {settings.address && (
+          <li>{settings.address}</li>
+        )}
+      </ul>
+    </div>
+  </div>
+  <div class="border-t border-white/10">
+    <div class="container-page py-5 text-xs text-white/60 flex flex-col sm:flex-row justify-between gap-2">
+      <span>{settings.copyrightText}</span>
+      <span>Made with 🌴 in Indonesia</span>
+    </div>
+  </div>
+</footer>

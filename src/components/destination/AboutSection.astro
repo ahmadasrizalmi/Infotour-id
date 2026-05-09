@@ -1,0 +1,27 @@
+---
+/**
+ * AboutSection — Displays localized "About" content for a destination.
+ * Tropical ocean design.
+ */
+import type { Locale } from "@/lib/i18n/config";
+import type { Destination } from "@/lib/types";
+import { t } from "@/lib/i18n/utils";
+
+interface Props {
+  destination: Destination;
+  locale: Locale;
+}
+
+const { destination, locale } = Astro.props;
+const heading = locale === "id" ? "Tentang Destinasi" : "About This Destination";
+---
+
+<section id="about" class="container-page py-16 md:py-20">
+  <div class="max-w-3xl">
+    <p class="text-sm font-medium text-lagoon mb-2">{locale === "id" ? "Kenali lebih dekat" : "Get to know"}</p>
+    <h2 class="font-display font-bold text-3xl md:text-4xl text-ocean-deep mb-6">{heading}</h2>
+    <p class="text-lg text-muted-foreground leading-relaxed">
+      {t(destination.aboutText, locale)}
+    </p>
+  </div>
+</section>

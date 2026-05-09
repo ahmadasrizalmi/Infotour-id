@@ -1,0 +1,294 @@
+---
+/**
+ * Homepage — Tropical Ocean Design
+ * Hero section, featured destinations, why-us, blog preview, and CTA.
+ * Uses DB data with fallback to mock data for preview.
+ * Validates: Requirements 12.3, 14.1, 14.2, 14.4, 14.5
+ */
+export const prerender = false;
+
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import type { HreflangEntry } from "@/layouts/BaseLayout.astro";
+import type { Destination, BlogArticle } from "@/lib/types";
+import { listPublishedDestinations } from "@/lib/db/destinations";
+import { getDB } from "@/lib/db/connection";
+import { mockDestinations, mockBlogArticles } from "@/lib/mock-data";
+import { listPublishedArticles } from "@/lib/db/blog";
+import { getSiteSettings } from "@/lib/db/site-settings";
+import { SiteSettingsDefaults } from "@/lib/site-settings/defaults";
+
+let destinations: Destination[] = [];
+let blogArticles: BlogArticle[] = [];
+const settings = await (async () => {
+  try {
+    const db = getDB();
+    return await getSiteSettings(db);
+  } catch {
+    return SiteSettingsDefaults;
+  }
+})();
+
+try {
+  const db = getDB();
+  destinations = await listPublishedDestinations(db);
+  blogArticles = await listPublishedArticles(db, "id");
+} catch {
+  // Fallback to empty arrays on DB error (Requirements 6.1, 6.2)
+  destinations = [];
+  blogArticles = [];
+}
+
+// Use mock data if DB returned empty
+if (destinations.length === 0) {
+  destinations = mockDestinations;
+}
+if (blogArticles.length === 0) {
+  blogArticles = mockBlogArticles;
+}
+
+const featured = destinations.slice(0, 6);
+const posts = blogArticles.slice(0, 3);
+
+// Stats: resolve destinations count
+const destinationsCount = settings.destinationsCountAuto
+  ? destinations.length
+  : (settings.destinationsCountOverride ?? destinations.length);
+
+// Stats from settings
+const partnersCount = settings.partnersCount;
+const happyTouristsCount = settings.happyTouristsCount;
+const averageRating = settings.averageRating;
+
+const hreflang: HreflangEntry[] = [
+  { locale: "id", url: "https://infotour.id/" },
+  { locale: "en", url: "https://infotour.id/en/" },
+];
+---
+
+<BaseLayout
+  title="infotour.id — Direktori Wisata Indonesia Terkurasi"
+  description="Temukan destinasi wisata terbaik di Indonesia. Booking mudah via WhatsApp dengan partner lokal terpercaya."
+  canonicalUrl="https://infotour.id/"
+  hreflang={hreflang}
+  settings={settings}
+>
+  <!-- Hero -->
+  <section class="relative min-h-[88vh] flex items-end overflow-hidden">
+    <img
+      src={settings.heroImageUrl}
+      alt="Tropical Indonesia"
+      class="absolute inset-0 w-full h-full object-cover"
+      width="1920"
+      height="1280"
+    />
+    <div class="absolute inset-0" style="background: var(--gradient-hero);"></div>
+    <div class="container-page relative pb-20 pt-32 text-white">
+      <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/15 backdrop-blur text-xs font-medium mb-6 border border-white/20">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>
+          <path d="M20 3v4"/><path d="M22 5h-4"/>
+        </svg>
+        {destinationsCount}+ destinasi terkurasi di seluruh nusantara
+      </div>
+      <h1 class="font-display font-bold text-5xl md:text-7xl lg:text-8xl max-w-4xl leading-[0.95]">
+        {settings.heroTitleId}
+      </h1>
+      <p class="mt-6 text-lg md:text-xl text-white/85 max-w-xl">
+        {settings.heroSubtitleId}
+      </p>
+
+      <!-- Search -->
+      <div class="mt-10 max-w-2xl bg-white rounded-2xl shadow-glow p-2 flex items-center gap-2">
+        <div class="flex items-center gap-2 px-3 text-muted-foreground">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+        </div>
+        <input
+          placeholder="Cari pantai, gunung, atau kota…"
+          class="flex-1 py-3 outline-none text-foreground placeholder:text-muted-foreground bg-transparent"
+          id="hero-search"
+        />
+        <a href="/destinations" class="hidden sm:inline-flex items-center gap-1.5 px-5 py-3 rounded-xl bg-ocean-deep text-white font-medium hover:bg-ocean transition">
+          {settings.heroCtaTextId}
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+          </svg>
+        </a>
+      </div>
+
+      <div class="mt-8 flex flex-wrap gap-6 text-sm text-white/80">
+        {destinationsCount > 0 && (
+          <div>
+            <p class="font-display font-bold text-2xl text-white">{destinationsCount}+</p>
+            <p class="text-xs uppercase tracking-wider">Destinasi</p>
+          </div>
+        )}
+        {partnersCount > 0 && (
+          <div>
+            <p class="font-display font-bold text-2xl text-white">{partnersCount}+</p>
+            <p class="text-xs uppercase tracking-wider">Partner Lokal</p>
+          </div>
+        )}
+        {happyTouristsCount > 0 && (
+          <div>
+            <p class="font-display font-bold text-2xl text-white">{happyTouristsCount >= 1000 ? `${Math.floor(happyTouristsCount / 1000)}K+` : `${happyTouristsCount}+`}</p>
+            <p class="text-xs uppercase tracking-wider">Wisatawan Senang</p>
+          </div>
+        )}
+        <div>
+          <p class="font-display font-bold text-2xl text-white">{averageRating > 0 ? averageRating.toFixed(1) : "—"}</p>
+          <p class="text-xs uppercase tracking-wider">Rating Rata-rata</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Destinations -->
+  <section class="container-page py-20">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+      <div>
+        <p class="text-sm font-medium text-lagoon mb-2 flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>
+          </svg>
+          Pilihan Terbaik
+        </p>
+        <h2 class="font-display font-bold text-4xl md:text-5xl text-ocean-deep">
+          Destinasi yang sedang <span class="text-gradient-ocean">populer</span>
+        </h2>
+      </div>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {featured.map((d) => (
+        <a
+          href={`/destinations/${d.slug}`}
+          class="group relative flex flex-col rounded-3xl overflow-hidden bg-card border border-border shadow-soft hover:shadow-card transition-all hover:-translate-y-1"
+        >
+          <div class="relative aspect-[4/5] overflow-hidden">
+            <img
+              src={d.heroImage}
+              alt={d.title.id}
+              loading="lazy"
+              class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-ocean-deep/90 via-ocean-deep/20 to-transparent"></div>
+            <div class="absolute bottom-0 left-0 right-0 p-5 text-white">
+              <h3 class="font-display font-bold text-2xl leading-tight">{d.title.id}</h3>
+              <p class="text-sm text-white/85 mt-1">{d.tagline.id}</p>
+            </div>
+          </div>
+          <div class="p-5 flex items-center justify-between bg-card">
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-muted-foreground">Mulai dari</p>
+              <p class="font-display font-bold text-lg text-ocean-deep">
+                {d.services[0]?.price || "Hubungi kami"}
+              </p>
+            </div>
+            <span class="grid place-items-center w-11 h-11 rounded-full bg-secondary group-hover:bg-lagoon group-hover:text-white transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 7h10v10"/><path d="M7 17 17 7"/>
+              </svg>
+            </span>
+          </div>
+        </a>
+      ))}
+    </div>
+
+    <div class="mt-10 text-center">
+      <a
+        href="/destinations"
+        class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-secondary text-secondary-foreground font-medium hover:bg-ocean-deep hover:text-white transition"
+      >
+        Lihat semua destinasi
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+        </svg>
+      </a>
+    </div>
+  </section>
+
+  <!-- Why Us -->
+  <section class="bg-secondary/40 py-20">
+    <div class="container-page grid md:grid-cols-3 gap-6">
+      <div class="bg-card rounded-3xl p-8 shadow-soft">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-ocean to-lagoon text-white grid place-items-center mb-5">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>
+            <path d="M20 3v4"/><path d="M22 5h-4"/>
+          </svg>
+        </div>
+        <h3 class="font-display font-bold text-xl mb-2">Terkurasi Manual</h3>
+        <p class="text-muted-foreground">Setiap destinasi diverifikasi tim lokal kami sebelum tampil.</p>
+      </div>
+      <div class="bg-card rounded-3xl p-8 shadow-soft">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-ocean to-lagoon text-white grid place-items-center mb-5">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <h3 class="font-display font-bold text-xl mb-2">Partner Terpercaya</h3>
+        <p class="text-muted-foreground">Hanya operator berlisensi dengan rating tinggi yang kami rekomendasikan.</p>
+      </div>
+      <div class="bg-card rounded-3xl p-8 shadow-soft">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-ocean to-lagoon text-white grid place-items-center mb-5">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Zm0 0a9 9 0 1 1 18 0m0 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/>
+          </svg>
+        </div>
+        <h3 class="font-display font-bold text-xl mb-2">Booking via WhatsApp</h3>
+        <p class="text-muted-foreground">Tanya, nego, dan booking langsung tanpa form rumit.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Blog -->
+  {posts.length > 0 && (
+    <section class="container-page py-20">
+      <div class="flex items-end justify-between mb-10">
+        <div>
+          <p class="text-sm font-medium text-lagoon mb-2">Cerita & Tips</p>
+          <h2 class="font-display font-bold text-4xl md:text-5xl text-ocean-deep">Dari blog kami</h2>
+        </div>
+        <a href="/blog" class="text-sm font-medium text-lagoon hover:underline inline-flex items-center gap-1">
+          Lihat semua
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+          </svg>
+        </a>
+      </div>
+      <div class="grid md:grid-cols-3 gap-6">
+        {posts.map((p) => (
+          <a href={`/blog/${p.slug}`} class="group rounded-3xl overflow-hidden bg-card border border-border hover:shadow-card transition">
+            <div class="aspect-[5/3] overflow-hidden">
+              <img src={p.thumbnailUrl} alt={p.title} loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+            </div>
+            <div class="p-6">
+              <h3 class="font-display font-bold text-xl text-ocean-deep group-hover:text-lagoon transition">{p.title}</h3>
+              <p class="text-sm text-muted-foreground mt-2 line-clamp-2">{p.excerpt}</p>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <!-- CTA -->
+  <section class="container-page pb-20">
+    <div class="relative overflow-hidden rounded-3xl p-10 md:p-16 text-white" style="background: var(--gradient-ocean);">
+      <div class="absolute -right-20 -top-20 w-80 h-80 rounded-full bg-lagoon/40 blur-3xl"></div>
+      <div class="absolute -left-20 -bottom-20 w-80 h-80 rounded-full bg-accent/30 blur-3xl"></div>
+      <div class="relative max-w-2xl">
+        <h2 class="font-display font-bold text-4xl md:text-5xl">Siap untuk petualangan berikutnya?</h2>
+        <p class="mt-4 text-white/85 text-lg">Tim kami siap membantu menyusun itinerary impian kamu — gratis konsultasi via WhatsApp.</p>
+        <a href={`https://wa.me/${settings.primaryWhatsappNumber}`} class="mt-8 inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white text-ocean-deep font-semibold hover:scale-105 transition">
+          Konsultasi Gratis
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

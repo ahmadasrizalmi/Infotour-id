@@ -1,0 +1,72 @@
+---
+/**
+ * Destination Page (English)
+ * Server-rendered for each request. Fetches destination by slug from D1.
+ * Composes all section components in correct order with SEO metadata.
+ * Validates: Requirements 1.1, 1.2, 1.4, 8.2, 9.3, 11.2, 11.5, 11.6
+ */
+export const prerender = false;
+
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import HeroSection from "@/components/destination/HeroSection.astro";
+import SectionNav from "@/components/destination/SectionNav.astro";
+import AboutSection from "@/components/destination/AboutSection.astro";
+import GallerySection from "@/components/destination/GallerySection.astro";
+import ServicesSection from "@/components/destination/ServicesSection.astro";
+import TestimonialsSection from "@/components/destination/TestimonialsSection.astro";
+import HowToBookSection from "@/components/destination/HowToBookSection.astro";
+import FaqSection from "@/components/destination/FaqSection.astro";
+import WhatsAppButton from "@/components/ui/WhatsAppButton.astro";
+import { getDestinationBySlug } from "@/lib/db/destinations";
+import { getDB } from "@/lib/db/connection";
+import { generateMetaTags } from "@/lib/seo/meta";
+import { t } from "@/lib/i18n/utils";
+import type { Locale } from "@/lib/i18n/config";
+
+const locale: Locale = "en";
+
+const { slug } = Astro.params;
+if (!slug) {
+  return Astro.redirect("/en/");
+}
+
+let destination;
+try {
+  const db = getDB();
+  destination = await getDestinationBySlug(db, slug);
+} catch {
+  // DB error — return 404 (Requirements 6.1, 6.3)
+  return new Response(null, { status: 404 });
+}
+
+if (!destination || destination.status !== "published") {
+  return new Response(null, { status: 404 });
+}
+
+const meta = generateMetaTags(destination, locale);
+---
+
+<BaseLayout
+  title={meta.title}
+  description={meta.description}
+  canonicalUrl={meta.canonicalUrl}
+  ogImage={meta.ogImage}
+  ogType={meta.ogType}
+  hreflang={meta.hreflang}
+>
+  <div class="flex flex-col">
+    <HeroSection destination={destination} locale={locale} />
+    <SectionNav locale={locale} />
+    <AboutSection destination={destination} locale={locale} />
+    <GallerySection destination={destination} locale={locale} />
+    <ServicesSection destination={destination} locale={locale} />
+    <TestimonialsSection destination={destination} locale={locale} />
+    <HowToBookSection destination={destination} locale={locale} />
+    <FaqSection destination={destination} locale={locale} />
+  </div>
+
+  <WhatsAppButton
+    phoneNumber={destination.whatsappNumber}
+    destinationName={t(destination.title, locale)}
+  />
+</BaseLayout>

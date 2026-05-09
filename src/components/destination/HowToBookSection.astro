@@ -1,0 +1,149 @@
+---
+/**
+ * HowToBookSection — Booking CTA with tropical ocean gradient design.
+ */
+import type { Locale } from "@/lib/i18n/config";
+import type { Destination } from "@/lib/types";
+import { t } from "@/lib/i18n/utils";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
+
+interface Props {
+  destination: Destination;
+  locale: Locale;
+}
+
+const { destination, locale } = Astro.props;
+
+const whatsappUrl = buildWhatsAppUrl({
+  phoneNumber: destination.whatsappNumber,
+  destinationName: t(destination.title, locale),
+});
+
+const steps = locale === "id"
+  ? [
+      { num: "1", title: "Pilih Paket", desc: "Pilih paket yang sesuai dengan kebutuhan dan budget kamu." },
+      { num: "2", title: "Chat WhatsApp", desc: "Hubungi kami via WhatsApp untuk konfirmasi ketersediaan." },
+      { num: "3", title: "DP & Konfirmasi", desc: "Bayar DP 30% untuk mengamankan slot perjalananmu." },
+      { num: "4", title: "Berangkat!", desc: "Nikmati perjalanan impianmu bersama guide lokal kami." },
+    ]
+  : [
+      { num: "1", title: "Choose Package", desc: "Pick the package that fits your needs and budget." },
+      { num: "2", title: "WhatsApp Chat", desc: "Contact us via WhatsApp to confirm availability." },
+      { num: "3", title: "Deposit & Confirm", desc: "Pay 30% deposit to secure your trip slot." },
+      { num: "4", title: "Let's Go!", desc: "Enjoy your dream trip with our local guides." },
+    ];
+---
+
+<section id="how-to-book" class="container-page py-16 md:py-20">
+  <p class="text-sm font-medium text-lagoon mb-2">{locale === "id" ? "Mudah & cepat" : "Easy & fast"}</p>
+  <h2 class="font-display font-bold text-3xl md:text-4xl text-ocean-deep mb-10">
+    {locale === "id" ? "Cara Booking" : "How to Book"}
+  </h2>
+
+  <div class="relative mb-12">
+    {/* Decorative curved dashed path connecting the 4 step circles (desktop only) */}
+    <div class="hidden md:block absolute inset-x-0 top-0 pointer-events-none" style="height: 48px;" aria-hidden="true">
+      <svg
+        class="w-full h-full text-lagoon"
+        viewBox="0 0 1000 100"
+        preserveAspectRatio="none"
+      >
+        {/* Curved dashed connectors — alternating up/down for a travel-route feel */}
+        <g
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          vector-effect="non-scaling-stroke"
+          opacity="0.45"
+        >
+          {/* Step 1 → Step 2: curve up */}
+          <path
+            d="M 155 50 C 230 0, 295 0, 370 50"
+            stroke-dasharray="6 7"
+            class="route-dash"
+          />
+          {/* Step 2 → Step 3: curve down */}
+          <path
+            d="M 405 50 C 480 100, 545 100, 620 50"
+            stroke-dasharray="6 7"
+            class="route-dash"
+          />
+          {/* Step 3 → Step 4: curve up */}
+          <path
+            d="M 655 50 C 730 0, 795 0, 870 50"
+            stroke-dasharray="6 7"
+            class="route-dash"
+          />
+        </g>
+        {/* Arrow head at the end of the route */}
+        <path
+          d="M 855 40 L 870 50 L 855 60"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          vector-effect="non-scaling-stroke"
+          opacity="0.75"
+        />
+      </svg>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6 relative">
+      {steps.map((step) => (
+        <div class="text-center">
+          <div class="relative z-10 w-12 h-12 rounded-2xl bg-gradient-to-br from-ocean to-lagoon text-white font-display font-bold text-xl grid place-items-center mx-auto mb-4 shadow-soft">
+            {step.num}
+          </div>
+          <h3 class="font-display font-semibold text-foreground mb-1">{step.title}</h3>
+          <p class="text-sm text-muted-foreground">{step.desc}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="relative overflow-hidden rounded-3xl p-10 md:p-14 text-white" style="background: var(--gradient-ocean);">
+    <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-lagoon/30 blur-3xl"></div>
+    <div class="absolute -left-16 -bottom-16 w-64 h-64 rounded-full bg-accent/20 blur-3xl"></div>
+    <div class="relative max-w-xl">
+      <h3 class="font-display font-bold text-2xl md:text-3xl mb-3">
+        {locale === "id" ? "Siap berangkat?" : "Ready to go?"}
+      </h3>
+      <p class="text-white/80 mb-6">
+        {locale === "id"
+          ? "Tim kami siap membantu kamu merencanakan perjalanan impian. Gratis konsultasi!"
+          : "Our team is ready to help you plan your dream trip. Free consultation!"}
+      </p>
+      <a
+        href={whatsappUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white text-ocean-deep font-semibold hover:scale-105 transition"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>
+        </svg>
+        {locale === "id" ? "Chat Sekarang" : "Chat Now"}
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Subtle travel-route animation: dashes slowly flow forward,
+     evoking the feeling of a journey moving along the path. */
+  .route-dash {
+    animation: route-flow 18s linear infinite;
+  }
+  @keyframes route-flow {
+    to {
+      stroke-dashoffset: -260;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .route-dash {
+      animation: none;
+    }
+  }
+</style>

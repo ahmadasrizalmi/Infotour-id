@@ -1,0 +1,103 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --radius: 1rem;
+
+    /* Tropical Ocean palette */
+    --ocean-deep: 210 65% 15%;
+    --ocean: 210 55% 27%;
+    --lagoon: 190 55% 40%;
+    --sand: 45 50% 95%;
+    --coral: 15 80% 55%;
+    --whatsapp: 142 70% 35%;
+
+    --background: 200 20% 98%;
+    --foreground: 210 65% 15%;
+    --card: 0 0% 100%;
+    --card-foreground: 210 65% 15%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 210 65% 15%;
+    --primary: 210 55% 27%;
+    --primary-foreground: 200 20% 98%;
+    --secondary: 200 30% 94%;
+    --secondary-foreground: 210 65% 15%;
+    --muted: 200 20% 95%;
+    --muted-foreground: 210 20% 45%;
+    --accent: 190 40% 75%;
+    --accent-foreground: 210 65% 15%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 200 20% 88%;
+    --input: 200 15% 90%;
+    --ring: 190 55% 40%;
+
+    --gradient-ocean: linear-gradient(135deg, hsl(210 65% 15%) 0%, hsl(210 55% 27%) 50%, hsl(190 55% 40%) 100%);
+    --gradient-hero: linear-gradient(180deg, transparent 0%, hsl(210 65% 15% / 0.4) 60%, hsl(210 65% 15% / 0.95) 100%);
+    --gradient-lagoon: linear-gradient(135deg, hsl(190 55% 40%) 0%, hsl(190 40% 75%) 100%);
+  }
+
+  .dark {
+    --background: 210 50% 10%;
+    --foreground: 200 20% 95%;
+    --card: 210 65% 15%;
+    --card-foreground: 200 20% 95%;
+    --popover: 210 65% 15%;
+    --popover-foreground: 200 20% 95%;
+    --primary: 190 40% 75%;
+    --primary-foreground: 210 50% 10%;
+    --secondary: 210 65% 15%;
+    --secondary-foreground: 200 20% 95%;
+    --muted: 210 65% 15%;
+    --muted-foreground: 200 15% 65%;
+    --accent: 210 55% 27%;
+    --accent-foreground: 200 20% 95%;
+    --border: 0 0% 100% / 10%;
+    --input: 0 0% 100% / 12%;
+    --ring: 190 55% 40%;
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  h1, h2, h3, h4, h5 {
+    font-family: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+}
+
+@layer utilities {
+  .container-page {
+    @apply mx-auto px-5 max-w-[80rem];
+  }
+  .text-gradient-ocean {
+    background: var(--gradient-ocean);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .surface-glass {
+    background: hsl(var(--background) / 0.7);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .shadow-soft {
+    box-shadow: 0 8px 30px -12px hsl(210 65% 15% / 0.18);
+  }
+  .shadow-card {
+    box-shadow: 0 14px 40px -16px hsl(210 65% 15% / 0.25);
+  }
+  .shadow-glow {
+    box-shadow: 0 20px 60px -20px hsl(190 55% 40% / 0.5);
+  }
+}

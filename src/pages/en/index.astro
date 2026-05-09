@@ -1,0 +1,65 @@
+---
+/**
+ * Directory Listing Page — English
+ * Displays all published destinations in a responsive grid.
+ * Validates: Requirements 2.1, 2.2, 2.3, 11.2, 11.5, 12.3, 14.1
+ */
+export const prerender = false;
+
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import DestinationGrid from "@/components/directory/DestinationGrid.astro";
+import type { HreflangEntry } from "@/layouts/BaseLayout.astro";
+import type { Destination } from "@/lib/types";
+import { listPublishedDestinations } from "@/lib/db/destinations";
+import { getDB } from "@/lib/db/connection";
+import { getSiteSettings } from "@/lib/db/site-settings";
+import { SiteSettingsDefaults } from "@/lib/site-settings/defaults";
+
+let destinations: Destination[] = [];
+const settings = await (async () => {
+  try {
+    const db = getDB();
+    return await getSiteSettings(db);
+  } catch {
+    return SiteSettingsDefaults;
+  }
+})();
+
+try {
+  const db = getDB();
+  destinations = await listPublishedDestinations(db);
+} catch {
+  // Fallback to empty array on DB error (Requirements 6.1, 6.2)
+  destinations = [];
+}
+
+const hreflang: HreflangEntry[] = [
+  { locale: "id", url: "https://infotour.id/" },
+  { locale: "en", url: "https://infotour.id/en/" },
+];
+---
+
+<BaseLayout
+  title="infotour.id - Indonesia Tourism Directory"
+  description="Explore the best tourism destinations in Indonesia. Discover tour packages, photo galleries, and book directly via WhatsApp."
+  canonicalUrl="https://infotour.id/en/"
+  hreflang={hreflang}
+  settings={settings}
+>
+  <section class="container mx-auto px-4 py-8 md:py-12">
+    <h1 class="text-3xl font-bold md:text-4xl lg:text-5xl">
+      Indonesia Tourism Destinations
+    </h1>
+    <p class="mt-4 max-w-2xl text-muted-foreground">
+      Explore our curated collection of tourism destinations. Discover unforgettable experiences across Indonesia.
+    </p>
+
+    <div class="mt-8 md:mt-12">
+      {destinations.length > 0 ? (
+        <DestinationGrid destinations={destinations} locale="en" />
+      ) : (
+        <p class="text-muted-foreground">No destinations available yet.</p>
+      )}
+    </div>
+  </section>
+</BaseLayout>

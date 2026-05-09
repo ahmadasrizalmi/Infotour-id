@@ -1,0 +1,39 @@
+---
+/**
+ * GallerySection — Responsive image gallery with tropical ocean design.
+ * Lazy loading, rounded corners, hover zoom effect.
+ */
+import type { Locale } from "@/lib/i18n/config";
+import type { Destination } from "@/lib/types";
+import { t } from "@/lib/i18n/utils";
+
+interface Props {
+  destination: Destination;
+  locale: Locale;
+}
+
+const { destination, locale } = Astro.props;
+const heading = locale === "id" ? "Galeri Foto" : "Photo Gallery";
+const sortedImages = [...destination.galleryImages].sort((a, b) => a.order - b.order);
+---
+
+{sortedImages.length > 0 && (
+  <section id="gallery" class="py-16 md:py-20 bg-secondary/30">
+    <div class="container-page">
+      <p class="text-sm font-medium text-lagoon mb-2">{locale === "id" ? "Lihat keindahannya" : "See the beauty"}</p>
+      <h2 class="font-display font-bold text-3xl md:text-4xl text-ocean-deep mb-10">{heading}</h2>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {sortedImages.map((image, i) => (
+          <div class:list={["overflow-hidden rounded-3xl shadow-soft", i === 0 && sortedImages.length >= 3 ? "sm:col-span-2 lg:col-span-1" : ""]}>
+            <img
+              src={image.url}
+              alt={t(image.alt, locale)}
+              loading="lazy"
+              class="w-full h-64 object-cover hover:scale-105 transition-transform duration-700"
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+)}

@@ -1,0 +1,103 @@
+---
+/**
+ * ServicesSection — Displays service packages with tropical ocean design.
+ * Card-based layout with price highlight and feature list.
+ */
+import type { Locale } from "@/lib/i18n/config";
+import type { Destination } from "@/lib/types";
+import { t } from "@/lib/i18n/utils";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
+
+interface Props {
+  destination: Destination;
+  locale: Locale;
+}
+
+const { destination, locale } = Astro.props;
+const heading = locale === "id" ? "Paket Wisata" : "Tour Packages";
+const bookLabel = locale === "id" ? "Pesan Paket Ini" : "Book This Package";
+
+const packages = [
+  { priceMul: 1, badge: locale === "id" ? "Paling Populer" : "Most Popular" },
+  { priceMul: 1.7, badge: locale === "id" ? "Private" : "Private" },
+  { priceMul: 2.4, badge: locale === "id" ? "Premium" : "Premium" },
+];
+---
+
+{destination.services.length > 0 && (
+  <section id="packages" class="container-page py-16 md:py-20">
+    <p class="text-sm font-medium text-lagoon mb-2">{locale === "id" ? "Pilih sesuai kebutuhan" : "Choose what fits you"}</p>
+    <h2 class="font-display font-bold text-3xl md:text-4xl text-ocean-deep mb-10">{heading}</h2>
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {destination.services.map((service, i) => {
+        const whatsappUrl = buildWhatsAppUrl({
+          phoneNumber: destination.whatsappNumber,
+          destinationName: `${t(destination.title, locale)} - ${t(service.name, locale)}`,
+        });
+        const isFirst = i === 0;
+        return (
+          <div class:list={[
+            "relative flex flex-col rounded-3xl border overflow-hidden transition-all hover:-translate-y-1",
+            isFirst
+              ? "border-lagoon shadow-glow bg-gradient-to-b from-ocean-deep to-ocean text-white"
+              : "border-border shadow-soft bg-card"
+          ]}>
+            {isFirst && (
+              <div class="absolute top-4 right-4 px-3 py-1 rounded-full bg-lagoon text-white text-xs font-semibold">
+                {locale === "id" ? "Terpopuler" : "Most Popular"}
+              </div>
+            )}
+            <div class="p-7 flex-1">
+              <h3 class:list={["font-display font-bold text-xl mb-2", isFirst ? "text-white" : "text-ocean-deep"]}>
+                {t(service.name, locale)}
+              </h3>
+              <p class:list={["text-sm mb-5", isFirst ? "text-white/80" : "text-muted-foreground"]}>
+                {t(service.description, locale)}
+              </p>
+              <div class="mb-6">
+                <span class:list={["text-xs uppercase tracking-wider", isFirst ? "text-white/60" : "text-muted-foreground"]}>
+                  {locale === "id" ? "Mulai dari" : "Starting from"}
+                </span>
+                <p class:list={["font-display font-bold text-3xl mt-0.5", isFirst ? "text-white" : "text-ocean-deep"]}>
+                  {service.price}
+                </p>
+              </div>
+              {service.features.length > 0 && (
+                <ul class="space-y-2.5">
+                  {service.features.map((feature) => (
+                    <li class="flex items-start gap-2.5">
+                      <svg xmlns="http://www.w3.org/2000/svg" class:list={["w-4 h-4 mt-0.5 flex-shrink-0", isFirst ? "text-lagoon" : "text-lagoon"]} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 6 9 17l-5-5"/>
+                      </svg>
+                      <span class:list={["text-sm", isFirst ? "text-white/90" : "text-foreground"]}>
+                        {t(feature, locale)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <div class="px-7 pb-7">
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class:list={[
+                  "flex items-center justify-center gap-2 w-full py-3 rounded-2xl font-semibold text-sm transition hover:scale-[1.02]",
+                  isFirst
+                    ? "bg-white text-ocean-deep hover:bg-white/90"
+                    : "bg-ocean text-white hover:bg-ocean-deep"
+                ]}
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>
+                </svg>
+                {bookLabel}
+              </a>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </section>
+)}
